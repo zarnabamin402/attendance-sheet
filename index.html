@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance | Daily Attendance Sheet</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <nav class="navbar">
+      <div class="logo">Daily<span>Attendance</span></div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#sheet">Sheet</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="hero" id="home">
+      <div class="hero-text">
+        <h4 class="fade-in">Daily Attendance Register</h4>
+        <h1 class="fade-in-up">Track Attendance <br> The Simple Way</h1>
+        <p class="fade-in-up delay">A clean, minimal and elegant attendance sheet to mark and monitor
+          daily presence with ease.</p>
+        <a href="#sheet" class="btn fade-in-up delay2">View Sheet</a>
+      </div>
+      <div class="hero-image fade-in-right">
+        <div class="hero-card">
+          <div class="hero-card-top">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <h3>Today's Summary</h3>
+          <div class="summary-row"><span>Total</span><b id="total-count">0</b></div>
+          <div class="summary-row"><span>Present</span><b id="present-count">0</b></div>
+          <div class="summary-row"><span>Absent</span><b id="absent-count">0</b></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- About Section -->
+  <section class="about" id="about">
+    <h2>About This Sheet</h2>
+    <p>
+      This attendance sheet helps you record and manage daily attendance in a simple,
+      organized way. Type student names directly on the page, add or remove students,
+      and mark each one present or absent. Everything is saved automatically on this
+      computer, even after closing the browser.
+    </p>
+    <div class="about-grid">
+      <div class="about-box">
+        <h3>Editable</h3>
+        <p>Click any name to edit it directly — no coding needed.</p>
+      </div>
+      <div class="about-box">
+        <h3>Saved Automatically</h3>
+        <p>Attendance and names are remembered every time you reopen the page.</p>
+      </div>
+      <div class="about-box">
+        <h3>Quick Overview</h3>
+        <p>Summary cards show total, present and absent counts instantly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Attendance Sheet Section -->
+  <section class="sheet" id="sheet">
+    <h2>Attendance Sheet</h2>
+    <p class="sheet-date">Date: <span id="today-date"></span></p>
+
+    <div class="sheet-actions">
+      <button id="add-student-btn" class="btn small-btn">+ Add Student</button>
+      <button id="reset-btn" class="btn small-btn outline-btn">Reset All to Present</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th>Roll No.</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Mark</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body">
+          <!-- Rows are generated automatically by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <footer class="contact" id="contact">
+    <h2>Contact Us</h2>
+    <p>Have a question about the attendance sheet? Reach out anytime.</p>
+    <div class="contact-info">
+      <div class="contact-item">
+        <h4>Email</h4>
+        <p>info@mjattendance.com</p>
+      </div>
+      <div class="contact-item">
+        <h4>Phone</h4>
+        <p>+92 300 1234567</p>
+      </div>
+      <div class="contact-item">
+        <h4>Address</h4>
+        <p>Main Office, Main Street, City</p>
+      </div>
+    </div>
+    <p class="footer-bottom">&copy; 2026 Attendance Sheet. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'attendance-students-v1';
+
+    // Default students shown the very first time the page is used
+    const defaultStudents = [
+      { name: 'Ayesha Khan', present: true },
+      { name: 'Bilal Ahmed', present: true },
+      { name: 'Sara Malik', present: false },
+      { name: 'Hamza Iqbal', present: true },
+      { name: 'Zainab Tariq', present: true },
+      { name: 'Usman Ali', present: false },
+      { name: 'Fatima Noor', present: true },
+      { name: 'Ahmed Raza', present: true },
+      { name: 'Mahnoor Sheikh', present: true },
+      { name: 'Danish Farooq', present: true }
+    ];
+
+    function loadStudents() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) { return defaultStudents; }
+      }
+      return defaultStudents;
+    }
+
+    function saveStudents(students) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    let students = loadStudents();
+
+    function renderTable() {
+      const body = document.getElementById('attendance-body');
+      body.innerHTML = '';
+
+      students.forEach((student, index) => {
+        const tr = document.createElement('tr');
+
+        const rollTd = document.createElement('td');
+        rollTd.textContent = String(index + 1).padStart(2, '0');
+
+        const nameTd = document.createElement('td');
+        nameTd.textContent = student.name;
+        nameTd.contentEditable = 'true';
+        nameTd.className = 'editable-name';
+        nameTd.addEventListener('blur', () => {
+          students[index].name = nameTd.textContent.trim() || 'Unnamed';
+          saveStudents(students);
+        });
+
+        const statusTd = document.createElement('td');
+        const statusSpan = document.createElement('span');
+        statusSpan.className = 'status ' + (student.present ? 'present' : 'absent');
+        statusSpan.textContent = student.present ? 'Present' : 'Absent';
+        statusTd.appendChild(statusSpan);
+
+        const markTd = document.createElement('td');
+        const presentBtn = document.createElement('button');
+        presentBtn.className = 'mark-btn present-btn' + (student.present ? ' active' : '');
+        presentBtn.textContent = 'Present';
+        presentBtn.addEventListener('click', () => {
+          students[index].present = true;
+          saveStudents(students);
+          renderTable();
+        });
+
+        const absentBtn = document.createElement('button');
+        absentBtn.className = 'mark-btn absent-btn' + (!student.present ? ' active' : '');
+        absentBtn.textContent = 'Absent';
+        absentBtn.addEventListener('click', () => {
+          students[index].present = false;
+          saveStudents(students);
+          renderTable();
+        });
+
+        markTd.appendChild(presentBtn);
+        markTd.appendChild(absentBtn);
+
+        const removeTd = document.createElement('td');
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-btn';
+        removeBtn.textContent = '✕';
+        removeBtn.title = 'Remove student';
+        removeBtn.addEventListener('click', () => {
+          if (confirm('Remove ' + student.name + ' from the list?')) {
+            students.splice(index, 1);
+            saveStudents(students);
+            renderTable();
+          }
+        });
+        removeTd.appendChild(removeBtn);
+
+        tr.appendChild(rollTd);
+        tr.appendChild(nameTd);
+        tr.appendChild(statusTd);
+        tr.appendChild(markTd);
+        tr.appendChild(removeTd);
+        body.appendChild(tr);
+      });
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const total = students.length;
+      const presentCount = students.filter(s => s.present).length;
+      const absentCount = total - presentCount;
+      document.getElementById('total-count').textContent = total;
+      document.getElementById('present-count').textContent = presentCount;
+      document.getElementById('absent-count').textContent = absentCount;
+    }
+
+    document.getElementById('add-student-btn').addEventListener('click', () => {
+      const name = prompt('Enter new student name:');
+      if (name && name.trim()) {
+        students.push({ name: name.trim(), present: true });
+        saveStudents(students);
+        renderTable();
+      }
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (confirm('Mark everyone as Present for today?')) {
+        students.forEach(s => s.present = true);
+        saveStudents(students);
+        renderTable();
+      }
+    });
+
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+
+    renderTable();
+  </script>
+
+</body>
+</html>
